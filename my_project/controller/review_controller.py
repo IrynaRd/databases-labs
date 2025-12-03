@@ -12,6 +12,9 @@ from my_project.service.review_service import (
 
 from my_project.domain.schemas import ReviewCreate, ReviewUpdate, ReviewResponse
 
+from my_project.domain.schemas import FilmWithReviewsResponse
+
+
 
 review_bp = Blueprint('reviews', __name__, url_prefix='/reviews')
 
@@ -98,3 +101,22 @@ def get_reviews_by_user_endpoint(db: Session, user_id: int):
         return jsonify(response_data), 200
     except UserNotFoundException as e:
         return jsonify({"error": str(e)}), 404
+    
+
+
+@review_bp.route('/films_with_reviews', methods=['GET'])
+@with_db_session
+def get_films_with_reviews_endpoint(db: Session):
+    try:
+        skip = int(request.args.get('skip', 0))
+        limit = int(request.args.get('limit', 10))
+    except ValueError:
+        return jsonify({"error": "Invalid 'skip' or 'limit' parameter. Must be integers."}), 400
+    
+    films = review_service.get_films_with_reviews_service(db, skip, limit)
+    
+    try:
+        response_data = [FilmWithReviewsResponse.model_validate(f).model_dump() for f in films]
+        return jsonify(response_data), 200
+    except Exception as e:
+        return jsonify({"error": "Failed to serialize response data", "details": str(e)}), 500

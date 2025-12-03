@@ -3,7 +3,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from my_project.database import get_db
 from my_project.service import user_service
-from my_project.service.user_service import UserNotFoundException, UserAlreadyExistsException
+from my_project.service.user_service import UserNotFoundException, UserExistsException
 from my_project.domain.schemas import UserCreate, UserUpdate, UserResponse, ReviewResponse
 
 user_bp = Blueprint('users', __name__, url_prefix='/users')
@@ -29,7 +29,7 @@ def create_user_endpoint(db: Session):
     try:
         new_user = user_service.create_new_user(db, user_schema)
         return jsonify(UserResponse.model_validate(new_user).model_dump()), 201
-    except UserAlreadyExistsException as e:
+    except UserExistsException as e:
         return jsonify({"error": str(e)}), 409
 
 @user_bp.route('/', methods=['GET'])
@@ -67,7 +67,7 @@ def update_user_endpoint(db: Session, user_id: int):
 def delete_user_endpoint(db: Session, user_id: int):
     try:
         user_service.delete_existing_user(db, user_id)
-        return jsonify({"message": "Фільм успішно видалено."}), 200
+        return jsonify({"message": "User deleted"}), 200
     except UserNotFoundException as e:
         return jsonify({"error": str(e)}), 404
 

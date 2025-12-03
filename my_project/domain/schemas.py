@@ -3,6 +3,9 @@ from typing import Optional
 from decimal import Decimal
 from datetime import date
 
+from pydantic import ConfigDict
+from typing import List
+
 class FilmBase(BaseModel):
     title: str
     year: int
@@ -62,3 +65,27 @@ class ReviewResponse(ReviewBase):
 
     class Config:
         from_attributes = True
+
+
+class UserPublicResponse(BaseModel):
+    
+    nick_name: str
+    
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ReviewWithUserResponse(BaseModel):
+    review_text: str
+    review_date: date
+    user: UserPublicResponse
+    
+    model_config = ConfigDict(from_attributes=True)
+    
+
+class FilmWithReviewsResponse(BaseModel):
+    id: int
+    title: str
+    year: int
+    reviews: List[ReviewWithUserResponse] = []
+    
+    model_config = ConfigDict(from_attributes=True)
