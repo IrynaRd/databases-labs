@@ -58,3 +58,7 @@ def get_reviews_by_user_service(db, user_id):
 def get_films_with_reviews_service(db, skip: int = 0, limit: int = 10):
 
     return review_dao.get_films_with_reviews(db, skip=skip, limit=limit)
+
+def create_review_sp(db, review_schema):
+    review_data = review_schema.model_dump()
+    return review_dao.create_review_sp(db, review_data)

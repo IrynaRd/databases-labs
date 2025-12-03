@@ -85,3 +85,18 @@ def get_user_reviews_endpoint(db: Session, user_id: int):
         return jsonify(reviews_data), 200
     except UserNotFoundException as e:
         return jsonify({"error": str(e)}), 404
+    
+
+@user_bp.route('/params', methods=['POST'])
+@with_db_session
+def create_user_endpoint_ps(db: Session):
+    try:
+        user_schema = UserCreate.model_validate(request.json)
+    except ValidationError as e:
+        return jsonify({"error": e.errors()}), 400
+    
+    try:
+        new_user = user_service.create_user_sp(db, user_schema) 
+        return jsonify(UserResponse.model_validate(new_user).model_dump()), 201
+    except UserExistsException as e:
+        return jsonify({"error": str(e)}), 409

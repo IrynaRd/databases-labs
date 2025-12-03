@@ -1,6 +1,6 @@
 database:
   db_user: "root"
-  db_pass: "tataryn1973"
+  db_pass: ""
   db_host: "localhost"
   db_port: 3306
-  db_name: "lab_4_test_db"
+  db_name: "lab_5_test_db"

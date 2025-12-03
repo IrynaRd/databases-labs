@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import joinedload
 from my_project.domain.models import User
 
@@ -42,3 +42,30 @@ def get_user_with_reviews(db, user_id):
     query = select(User).options(joinedload(User.reviews)).where(User.id == user_id)
     
     return db.scalars(query).first()
+
+
+def craete_user_sp(db, user_data):
+    nick_name = user_data['nick_name']
+    email = user_data['email']
+    registration_date = user_data['registration_date'] 
+    human_id = user_data['human_id']
+
+    sql_call = text("""CALL insert_with_params(:name, :email, :register, :h_id)""")
+    
+    try:
+        db.execute(
+            sql_call, 
+            {
+                'name': nick_name, 
+                'email': email, 
+                'register': registration_date, 
+                'h_id': human_id
+            }
+        )
+        db.commit()
+
+        return get_user_by_nick_name(db, nick_name)
+        
+    except Exception as e:
+        db.rollback()
+        raise Exception(f"Error insert_with_params: {e}")

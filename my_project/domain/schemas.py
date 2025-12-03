@@ -34,6 +34,7 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     registration_date: date
+    human_id: int
 
 class UserUpdate(BaseModel):
     nick_name: Optional[str] = None
@@ -89,3 +90,9 @@ class FilmWithReviewsResponse(BaseModel):
     reviews: List[ReviewWithUserResponse] = []
     
     model_config = ConfigDict(from_attributes=True)
+
+class ReviewCreateSP(BaseModel):
+    title: str
+    nick_name: str
+    review_text: str
+    review_date: date

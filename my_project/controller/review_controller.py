@@ -10,7 +10,7 @@ from my_project.service.review_service import (
     UserNotFoundException
 )
 
-from my_project.domain.schemas import ReviewCreate, ReviewUpdate, ReviewResponse
+from my_project.domain.schemas import ReviewCreate, ReviewUpdate, ReviewResponse, ReviewCreateSP
 
 from my_project.domain.schemas import FilmWithReviewsResponse
 
@@ -120,3 +120,25 @@ def get_films_with_reviews_endpoint(db: Session):
         return jsonify(response_data), 200
     except Exception as e:
         return jsonify({"error": "Failed to serialize response data", "details": str(e)}), 500
+    
+
+@review_bp.route('/params', methods=['POST'])
+@with_db_session
+def create_review_endpoint_ps(db: Session):
+    try:
+        review_schema = ReviewCreateSP.model_validate(request.json) 
+    except ValidationError as e:
+        return jsonify({"error": e.errors()}), 400
+    
+    try:
+        new_review_status = review_service.create_review_sp(db, review_schema) 
+
+        if new_review_status is True:
+            return jsonify({"message": "Review created successfully"}), 201
+        
+        return jsonify({"message": "ReviewSP completed"}), 200
+
+    except ReviewExistsException as e:
+        return jsonify({"error": str(e)}), 409
+    except Exception as e:
+        return jsonify({"error": f"Error: {str(e)}"}), 500

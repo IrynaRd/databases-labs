@@ -36,3 +36,17 @@ def get_user_reviews_service(db, user_id):
     if db_user is None:
         raise UserNotFoundException("Film Not found") 
     return db_user
+
+
+def create_user_sp(db, user_schema):
+    existing_user = user_dao.get_user_by_nick_name(db, user_schema.nick_name)
+    if existing_user:
+        raise UserExistsException("User exists")
+    
+    user_data = user_schema.model_dump()
+    
+    try:
+        return user_dao.craete_user_sp(db, user_data)
+        
+    except Exception as e:
+        raise Exception(f"error sp: {e}")
